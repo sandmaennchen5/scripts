@@ -1,0 +1,70 @@
+# Return to original TAP devices; VMM/DSM provides OVS and virtualization prerequisites.
+name: os
+services:
+  macos:
+    image: docker.io/dockurr/macos:${MACOS_TAG:-3.12}
+    container_name: macos
+    environment:
+      VERSION: '15'
+      DISK_SIZE: 256G
+      RAM_SIZE: 8G
+      CPU_CORES: '4'
+      AUDIO: Y
+      NETWORK: N
+      WEB_PORT: '40600'
+      VNC_PORT: '40610'
+      PROTECT: Y
+      PASSWORD: ${PASSWORDVNC:?PASSWORDVNC fehlt}
+      PICKER: Y
+      ARGUMENTS: -netdev tap,id=net1000,ifname=tap1000,script=no,downscript=no -device virtio-net-pci,id=nic1000,netdev=net1000,mac=66:66:66:66:66:66,romfile=
+        -netdev tap,id=net1200,ifname=tap1200,script=no,downscript=no -device virtio-net-pci,id=nic1200,netdev=net1200,mac=77:77:77:77:77:7,romfile=
+    network_mode: host
+    devices:
+    - /dev/kvm
+    - /dev/net/tun
+    cap_add:
+    - NET_ADMIN
+    volumes:
+    - macos15:/storage
+    - /volume2/iMazing:/shared/iMazing
+    - /volume1/docker/config.plist:/custom.plist
+    restart: 'no'
+    stop_grace_period: 2m
+  windows:
+    image: docker.io/dockurr/windows:${WIN_TAG:-6.06}
+    container_name: windows
+    environment:
+      VERSION: '11'
+      DISK_SIZE: 64G
+      RAM_SIZE: 4G
+      CPU_CORES: '2'
+      LANGUAGE: German
+      REGION: de-DE
+      KEYBOARD: de-DE
+      USERNAME: Docker
+      PASSWORD: ${PASSWORDVNC:?PASSWORDVNC fehlt}
+      AUTOLOGIN: Y
+      AUDIO: Y
+      NETWORK: N
+      WEB_PORT: '40601'
+      VNC_PORT: '40611'
+      PROTECT: Y
+      ARGUMENTS: -netdev tap,id=net1000,ifname=tap1000w,script=no,downscript=no -device virtio-net-pci,id=nic1000,netdev=net1000,mac=55:55:55:55:55:55,romfile=
+    network_mode: host
+    devices:
+    - /dev/kvm
+    - /dev/net/tun
+    cap_add:
+    - NET_ADMIN
+    volumes:
+    - windows:/storage
+    - /volume2/homes:/shared/homes
+    restart: 'no'
+    stop_grace_period: 2m
+volumes:
+  macos15:
+    external: true
+    name: os_macos15
+  windows:
+    external: true
+    name: os_windows
